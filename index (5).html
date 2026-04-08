@@ -1,0 +1,797 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>IntellectFlow</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0b0b12;--bg2:#111120;--bg3:#181830;
+  --card:#15152a;--card2:#1c1c36;--card3:#222240;
+  --border:rgba(255,255,255,0.07);--border2:rgba(255,255,255,0.13);
+  --text:#e2e2f0;--muted:#6868a0;--muted2:#4a4a70;
+  --pur:#7c5cfc;--pur2:#a78bfa;--pur3:rgba(124,92,252,0.15);
+  --cyan:#00d4ff;--cyan2:rgba(0,212,255,0.15);
+  --green:#2ef29b;--green2:rgba(46,242,155,0.15);
+  --pink:#ff6b9d;--pink2:rgba(255,107,157,0.15);
+  --amber:#ffb547;--red:#ff5252;
+  --sw:240px;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%;overflow:hidden}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);display:flex}
+
+/* AUTH */
+#auth-screen{position:fixed;inset:0;background:var(--bg);display:flex;align-items:center;justify-content:center;z-index:1000}
+#auth-screen::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 60% 50% at 50% 30%,rgba(124,92,252,.12) 0%,transparent 70%),radial-gradient(ellipse 40% 40% at 80% 70%,rgba(0,212,255,.07) 0%,transparent 60%)}
+.auth-box{background:var(--card);border:1px solid var(--border2);border-radius:24px;padding:44px 40px;width:100%;max-width:420px;position:relative;z-index:1}
+.auth-logo{display:flex;align-items:center;gap:10px;margin-bottom:32px;justify-content:center}
+.auth-logo-icon{width:40px;height:40px;border-radius:12px;background:linear-gradient(135deg,var(--pur),var(--cyan));display:flex;align-items:center;justify-content:center;font-size:20px}
+.auth-logo-text{font-family:'Syne',sans-serif;font-weight:800;font-size:22px;background:linear-gradient(90deg,var(--pur2),var(--cyan));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.auth-tabs{display:flex;background:var(--bg3);border-radius:12px;padding:4px;margin-bottom:28px}
+.auth-tab{flex:1;padding:10px;text-align:center;border-radius:9px;cursor:pointer;font-size:14px;font-weight:500;color:var(--muted);transition:all .2s}
+.auth-tab.active{background:var(--pur);color:#fff}
+.auth-title{font-family:'Syne',sans-serif;font-size:22px;font-weight:700;margin-bottom:6px}
+.auth-sub{font-size:14px;color:var(--muted);margin-bottom:24px}
+.fl{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:7px}
+.fi{width:100%;background:var(--card2);border:1px solid var(--border);border-radius:12px;padding:13px 16px;font-size:15px;color:var(--text);font-family:'DM Sans',sans-serif;outline:none;transition:border-color .2s;margin-bottom:16px}
+.fi:focus{border-color:var(--pur)}
+.auth-btn{width:100%;padding:14px;background:linear-gradient(135deg,var(--pur),#5a3fc0);border:none;border-radius:12px;color:#fff;font-size:15px;font-weight:600;font-family:'DM Sans',sans-serif;cursor:pointer;transition:all .2s;margin-top:4px}
+.auth-btn:hover{opacity:.9;transform:translateY(-1px)}
+.auth-err{background:rgba(255,82,82,.1);border:1px solid rgba(255,82,82,.25);border-radius:10px;padding:10px 14px;font-size:13px;color:var(--red);margin-bottom:14px;display:none}
+.auth-form{display:none}.auth-form.active{display:block}
+
+/* APP */
+#app{display:none;width:100%;height:100%}
+
+/* SIDEBAR */
+.sidebar{width:var(--sw);min-height:100vh;background:var(--bg2);border-right:1px solid var(--border);display:flex;flex-direction:column;position:fixed;left:0;top:0;z-index:100}
+.logo{padding:22px 18px 18px;display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--border)}
+.logo-icon{width:32px;height:32px;border-radius:9px;background:linear-gradient(135deg,var(--pur),var(--cyan));display:flex;align-items:center;justify-content:center;font-size:15px}
+.logo-text{font-family:'Syne',sans-serif;font-weight:800;font-size:16px;background:linear-gradient(90deg,var(--pur2),var(--cyan));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.nav{flex:1;padding:14px 10px;overflow-y:auto}
+.nav-sec{font-size:10px;text-transform:uppercase;letter-spacing:1.5px;color:var(--muted2);padding:0 8px;margin:14px 0 6px}
+.ni{display:flex;align-items:center;gap:11px;padding:9px 11px;border-radius:10px;cursor:pointer;font-size:13.5px;color:var(--muted);transition:all .2s;margin-bottom:2px}
+.ni:hover{background:var(--card);color:var(--text)}
+.ni.active{background:linear-gradient(135deg,rgba(124,92,252,.25),rgba(0,212,255,.08));color:var(--pur2)}
+.ni .ico{width:18px;text-align:center;font-size:15px}
+.user-box{padding:14px;border-top:1px solid var(--border);display:flex;align-items:center;gap:10px}
+.av{width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,var(--pur),var(--pink));display:flex;align-items:center;justify-content:center;font-family:'Syne',sans-serif;font-weight:700;font-size:12px;flex-shrink:0;text-transform:uppercase}
+.u-info{flex:1;overflow:hidden}
+.u-name{font-size:13px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.u-lvl{font-size:11px;color:var(--muted)}
+.logout-ic{font-size:17px;color:var(--muted);cursor:pointer;transition:color .2s;flex-shrink:0}
+.logout-ic:hover{color:var(--red)}
+
+/* MAIN */
+.main{margin-left:var(--sw);flex:1;height:100vh;display:flex;flex-direction:column;overflow:hidden}
+.topbar{padding:18px 28px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--border);background:var(--bg2);flex-shrink:0}
+.pg-title{font-family:'Syne',sans-serif;font-weight:800;font-size:24px}
+.pg-sub{font-size:13px;color:var(--muted);margin-top:2px}
+.xp-chip{background:var(--card2);border:1px solid var(--border);border-radius:20px;padding:6px 14px;font-size:13px;display:flex;align-items:center;gap:6px}
+.xp-val{font-family:'Syne',sans-serif;font-weight:700;color:var(--pur2)}
+.scroll{flex:1;overflow-y:auto;padding:24px 28px}
+.scroll::-webkit-scrollbar{width:5px}
+.scroll::-webkit-scrollbar-thumb{background:var(--border2);border-radius:3px}
+.page{display:none}.page.active{display:block;animation:fadeUp .3s ease}
+@keyframes fadeUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+
+/* CARDS */
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:22px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:22px}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:22px}
+.sc{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:20px;margin-bottom:16px}
+.sc-title{font-family:'Syne',sans-serif;font-weight:700;font-size:15px;margin-bottom:3px}
+.sc-sub{font-size:12px;color:var(--muted);margin-bottom:16px}
+.kpi{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:18px;position:relative;overflow:hidden;transition:transform .2s,border-color .2s}
+.kpi:hover{transform:translateY(-2px);border-color:var(--border2)}
+.kpi::after{content:'';position:absolute;top:-28px;right:-28px;width:80px;height:80px;border-radius:50%;opacity:.1}
+.kpi.pur::after{background:var(--pur)}.kpi.cy::after{background:var(--cyan)}.kpi.gr::after{background:var(--green)}.kpi.pk::after{background:var(--pink)}
+.kpi-label{font-size:11px;text-transform:uppercase;letter-spacing:1px;color:var(--muted);margin-bottom:8px}
+.kpi-val{font-family:'Syne',sans-serif;font-size:30px;font-weight:800}
+.kpi-val.pur{color:var(--pur2)}.kpi-val.cy{color:var(--cyan)}.kpi-val.gr{color:var(--green)}.kpi-val.pk{color:var(--pink)}
+.kpi-delta{font-size:12px;margin-top:5px;color:var(--green)}
+.kpi-ico{position:absolute;top:16px;right:16px;font-size:20px;opacity:.5}
+
+/* QUIZ */
+.ql{display:grid;grid-template-columns:1fr 300px;gap:18px}
+.qcard{background:var(--card);border:1px solid var(--border);border-radius:18px;padding:28px}
+.q-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}
+.q-badge{padding:5px 14px;border-radius:20px;font-size:12px;font-weight:600}
+.q-badge.iq{background:var(--pur3);color:var(--pur2);border:1px solid rgba(124,92,252,.25)}
+.q-badge.math{background:var(--cyan2);color:var(--cyan);border:1px solid rgba(0,212,255,.2)}
+.q-badge.logic{background:var(--green2);color:var(--green);border:1px solid rgba(46,242,155,.2)}
+.q-meta{font-size:13px;color:var(--muted)}
+.prog-bar{height:3px;background:var(--bg3);border-radius:3px;margin-bottom:24px;overflow:hidden}
+.prog-fill{height:100%;border-radius:3px;background:linear-gradient(90deg,var(--pur),var(--cyan));transition:width .4s}
+.q-text{font-family:'Syne',sans-serif;font-size:20px;font-weight:600;line-height:1.55;margin-bottom:26px;min-height:60px;white-space:pre-line}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:18px}
+.opt{background:var(--card2);border:1px solid var(--border);border-radius:12px;padding:14px 16px;font-size:14px;cursor:pointer;color:var(--text);transition:all .2s;text-align:left;font-family:'DM Sans',sans-serif;line-height:1.4}
+.opt:hover{border-color:var(--pur);background:var(--pur3)}
+.opt.ok{background:rgba(46,242,155,.12);border-color:var(--green);color:var(--green)}
+.opt.bad{background:rgba(255,82,82,.12);border-color:var(--red);color:var(--red)}
+.opt:disabled{pointer-events:none}
+.fb{padding:13px 16px;border-radius:12px;font-size:14px;margin-bottom:14px;line-height:1.5}
+.fb.ok{background:rgba(46,242,155,.08);border:1px solid rgba(46,242,155,.2);color:var(--green)}
+.fb.fail{background:rgba(255,82,82,.08);border:1px solid rgba(255,82,82,.18);color:var(--red)}
+.fb.info{background:rgba(0,212,255,.08);border:1px solid rgba(0,212,255,.18);color:var(--cyan)}
+.abtn{padding:12px 22px;border-radius:12px;font-size:14px;font-weight:500;cursor:pointer;border:none;font-family:'DM Sans',sans-serif;transition:all .2s}
+.abtn.pri{background:linear-gradient(135deg,var(--pur),#5a3fc0);color:#fff}
+.abtn.pri:hover{opacity:.9;transform:translateY(-1px)}
+.abtn.sec{background:var(--card2);border:1px solid var(--border2);color:var(--text)}
+.abtn.sec:hover{background:var(--bg3)}
+.diff-tabs{display:flex;background:var(--bg3);border-radius:10px;padding:3px;margin-bottom:18px;width:fit-content}
+.diff-tab{padding:7px 16px;border-radius:8px;font-size:13px;cursor:pointer;color:var(--muted);transition:all .2s}
+.diff-tab.active{background:var(--pur);color:#fff}
+
+/* SIDEBAR WIDGETS */
+.sw-score{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:22px;text-align:center;margin-bottom:14px}
+.sw-big{font-family:'Syne',sans-serif;font-size:46px;font-weight:800;background:linear-gradient(135deg,var(--pur2),var(--cyan));-webkit-background-clip:text;-webkit-text-fill-color:transparent;line-height:1}
+.sw-lbl{font-size:12px;color:var(--muted);margin-top:6px}
+.sw-div{border-top:1px solid var(--border);margin-top:16px;padding-top:16px}
+.sw-streak{font-family:'Syne',sans-serif;font-size:22px;font-weight:700;color:var(--amber)}
+.hist-box{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:18px}
+.hist-title{font-family:'Syne',sans-serif;font-weight:700;font-size:14px;margin-bottom:12px}
+.hist-row{display:flex;align-items:center;gap:10px;padding:7px 9px;background:var(--card2);border-radius:9px;margin-bottom:6px;font-size:13px}
+.hist-pts{margin-left:auto;font-weight:600}
+.hp{color:var(--green)}.hn{color:var(--red)}
+
+/* TIMER */
+.timer-big{font-family:'Syne',sans-serif;font-size:38px;font-weight:800;line-height:1}
+.timer-big.warn{color:var(--amber)}.timer-big.danger{color:var(--red);animation:pulse .5s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+.math-inp{background:var(--card2);border:1px solid var(--border);border-radius:12px;padding:13px 18px;font-size:20px;color:var(--text);font-family:'Syne',sans-serif;width:150px;outline:none;transition:border-color .2s}
+.math-inp:focus{border-color:var(--cyan)}
+
+/* MEMORY */
+.mem-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:16px}
+.mc{aspect-ratio:1;background:var(--card2);border:1px solid var(--border);border-radius:13px;display:flex;align-items:center;justify-content:center;font-size:30px;cursor:pointer;transition:all .25s;user-select:none}
+.mc:hover{border-color:var(--pur);transform:scale(1.04)}
+.mc.face{color:transparent}
+.mc.flip{background:var(--pur3);border-color:var(--pur)}
+.mc.done{background:var(--green2);border-color:var(--green);cursor:default;transform:none}
+
+/* PROFILE */
+.prof-hero{background:linear-gradient(135deg,rgba(124,92,252,.2),rgba(0,212,255,.08));border:1px solid rgba(124,92,252,.2);border-radius:20px;padding:28px;display:flex;align-items:center;gap:20px;margin-bottom:22px}
+.prof-av{width:72px;height:72px;border-radius:50%;background:linear-gradient(135deg,var(--pur),var(--pink));display:flex;align-items:center;justify-content:center;font-family:'Syne',sans-serif;font-weight:800;font-size:26px;flex-shrink:0;text-transform:uppercase}
+.astat{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:16px;text-align:center}
+.astat-val{font-family:'Syne',sans-serif;font-size:26px;font-weight:800;color:var(--pur2)}
+.astat-l{font-size:12px;color:var(--muted);margin-top:3px}
+.xp-bar{height:6px;background:var(--bg3);border-radius:6px;overflow:hidden;margin-top:6px}
+.xp-bar-fill{height:100%;background:linear-gradient(90deg,var(--pur),var(--cyan));border-radius:6px;transition:width .6s}
+
+/* LEADERBOARD */
+.lb-row{display:grid;grid-template-columns:36px 36px 1fr 90px 80px;gap:12px;align-items:center;padding:11px 14px;background:var(--card2);border-radius:12px;font-size:13.5px;margin-bottom:8px}
+.lb-row.me{background:var(--pur3);border:1px solid rgba(124,92,252,.25)}
+.lb-rank{font-family:'Syne',sans-serif;font-weight:800;font-size:15px}
+.r1{color:var(--amber)}.r2{color:#ccc}.r3{color:#cd7f32}
+.lb-av{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;background:var(--pur3);color:var(--pur2)}
+</style>
+</head>
+<body>
+
+<!-- AUTH -->
+<div id="auth-screen">
+  <div class="auth-box">
+    <div class="auth-logo">
+      <div class="auth-logo-icon">⚡</div>
+      <span class="auth-logo-text">IntellectFlow</span>
+    </div>
+    <div class="auth-tabs">
+      <div class="auth-tab active" onclick="switchAuth('login')">Войти</div>
+      <div class="auth-tab" onclick="switchAuth('register')">Регистрация</div>
+    </div>
+    <div class="auth-form active" id="form-login">
+      <div class="auth-title">С возвращением!</div>
+      <div class="auth-sub">Войдите в свой аккаунт</div>
+      <div id="login-err" class="auth-err"></div>
+      <div class="fl">Логин</div>
+      <input class="fi" id="l-user" placeholder="ваш_логин" autocomplete="username">
+      <div class="fl">Пароль</div>
+      <input class="fi" id="l-pass" type="password" placeholder="••••••••" onkeydown="if(event.key==='Enter')doLogin()">
+      <button class="auth-btn" onclick="doLogin()">Войти →</button>
+    </div>
+    <div class="auth-form" id="form-register">
+      <div class="auth-title">Создать аккаунт</div>
+      <div class="auth-sub">Начните тренировать интеллект</div>
+      <div id="reg-err" class="auth-err"></div>
+      <div class="fl">Имя</div>
+      <input class="fi" id="r-name" placeholder="Ваше имя">
+      <div class="fl">Логин</div>
+      <input class="fi" id="r-user" placeholder="уникальный_логин" autocomplete="username">
+      <div class="fl">Пароль</div>
+      <input class="fi" id="r-pass" type="password" placeholder="минимум 4 символа" onkeydown="if(event.key==='Enter')doRegister()">
+      <button class="auth-btn" onclick="doRegister()">Создать аккаунт →</button>
+    </div>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="app">
+<aside class="sidebar">
+  <div class="logo"><div class="logo-icon">⚡</div><span class="logo-text">IntellectFlow</span></div>
+  <nav class="nav">
+    <div class="nav-sec">Главное</div>
+    <div class="ni active" onclick="go('dash',this)"><span class="ico">📊</span>Дашборд</div>
+    <div class="nav-sec">Тренировки</div>
+    <div class="ni" onclick="go('iq',this)"><span class="ico">🧠</span>IQ Тест</div>
+    <div class="ni" onclick="go('math',this)"><span class="ico">📐</span>Математика</div>
+    <div class="ni" onclick="go('logic',this)"><span class="ico">🎮</span>Логика</div>
+    <div class="nav-sec">Прочее</div>
+    <div class="ni" onclick="go('profile',this)"><span class="ico">👤</span>Профиль</div>
+    <div class="ni" onclick="go('leaders',this)"><span class="ico">🏆</span>Рейтинг</div>
+  </nav>
+  <div class="user-box">
+    <div class="av" id="sb-av"></div>
+    <div class="u-info"><div class="u-name" id="sb-name"></div><div class="u-lvl" id="sb-lvl"></div></div>
+    <div class="logout-ic" onclick="doLogout()" title="Выйти">↩</div>
+  </div>
+</aside>
+
+<div class="main">
+  <div class="topbar">
+    <div><div class="pg-title" id="pg-title">Дашборд</div><div class="pg-sub" id="pg-sub"></div></div>
+    <div class="xp-chip">⚡ <span class="xp-val" id="tb-xp">0</span> XP</div>
+  </div>
+  <div class="scroll">
+
+    <!-- DASHBOARD -->
+    <div class="page active" id="p-dash">
+      <div class="g4">
+        <div class="kpi pur"><div class="kpi-label">Решено задач</div><div class="kpi-val pur" id="d-total">0</div><div class="kpi-delta">за всё время</div><div class="kpi-ico">🧩</div></div>
+        <div class="kpi cy"><div class="kpi-label">Очки IQ</div><div class="kpi-val cy" id="d-iq">0</div><div class="kpi-delta">накоплено</div><div class="kpi-ico">🧠</div></div>
+        <div class="kpi gr"><div class="kpi-label">Точность</div><div class="kpi-val gr" id="d-acc">0%</div><div class="kpi-delta">правильных</div><div class="kpi-ico">🎯</div></div>
+        <div class="kpi pk"><div class="kpi-label">Серия</div><div class="kpi-val pk" id="d-streak">0🔥</div><div class="kpi-delta">дней подряд</div><div class="kpi-ico">⚡</div></div>
+      </div>
+      <div class="g2">
+        <div class="sc">
+          <div class="sc-title">Прогресс по разделам</div>
+          <div class="sc-sub">Точность ответов</div>
+          <div id="dash-cats"></div>
+        </div>
+        <div class="sc">
+          <div class="sc-title">Быстрый старт</div>
+          <div class="sc-sub">Выберите тренировку</div>
+          <div style="display:flex;flex-direction:column;gap:10px">
+            <div onclick="go('iq',document.querySelectorAll('.ni')[1])" style="background:var(--pur3);border:1px solid rgba(124,92,252,.2);border-radius:13px;padding:16px;cursor:pointer;display:flex;align-items:center;gap:12px;transition:all .2s" onmouseover="this.style.transform='translateY(-1px)'" onmouseout="this.style.transform='none'"><span style="font-size:26px">🧠</span><div><div style="font-family:'Syne',sans-serif;font-weight:700;color:var(--pur2)">IQ Тест</div><div style="font-size:12px;color:var(--muted);margin-top:2px">∞ Бесконечные вопросы</div></div></div>
+            <div onclick="go('math',document.querySelectorAll('.ni')[2])" style="background:var(--cyan2);border:1px solid rgba(0,212,255,.15);border-radius:13px;padding:16px;cursor:pointer;display:flex;align-items:center;gap:12px;transition:all .2s" onmouseover="this.style.transform='translateY(-1px)'" onmouseout="this.style.transform='none'"><span style="font-size:26px">📐</span><div><div style="font-family:'Syne',sans-serif;font-weight:700;color:var(--cyan)">Математика</div><div style="font-size:12px;color:var(--muted);margin-top:2px">∞ Генератор задач · таймер</div></div></div>
+            <div onclick="go('logic',document.querySelectorAll('.ni')[3])" style="background:var(--green2);border:1px solid rgba(46,242,155,.15);border-radius:13px;padding:16px;cursor:pointer;display:flex;align-items:center;gap:12px;transition:all .2s" onmouseover="this.style.transform='translateY(-1px)'" onmouseout="this.style.transform='none'"><span style="font-size:26px">🎮</span><div><div style="font-family:'Syne',sans-serif;font-weight:700;color:var(--green)">Логика</div><div style="font-size:12px;color:var(--muted);margin-top:2px">Игра на память</div></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- IQ PAGE -->
+    <div class="page" id="p-iq">
+      <div class="diff-tabs">
+        <div class="diff-tab active" onclick="setIQDiff('easy',this)">Лёгкий</div>
+        <div class="diff-tab" onclick="setIQDiff('med',this)">Средний</div>
+        <div class="diff-tab" onclick="setIQDiff('hard',this)">Сложный</div>
+      </div>
+      <div class="ql">
+        <div class="qcard">
+          <div class="q-head"><span class="q-badge iq" id="iq-cat">—</span><span class="q-meta" id="iq-cnt">Вопрос #1</span></div>
+          <div class="prog-bar"><div class="prog-fill" id="iq-prog" style="width:0%"></div></div>
+          <div class="q-text" id="iq-q">Загрузка...</div>
+          <div class="opts" id="iq-opts"></div>
+          <div id="iq-fb"></div>
+          <button class="abtn pri" id="iq-nxt" style="display:none" onclick="genIQ()">Следующий вопрос →</button>
+        </div>
+        <div>
+          <div class="sw-score">
+            <div style="font-size:11px;text-transform:uppercase;letter-spacing:1px;color:var(--muted);margin-bottom:8px">Счёт сессии</div>
+            <div class="sw-big" id="iq-score">0</div><div class="sw-lbl">очков</div>
+            <div class="sw-div"><div class="sw-streak" id="iq-streak">0</div><div style="font-size:12px;color:var(--muted);margin-top:3px">серия правильных</div></div>
+          </div>
+          <div class="hist-box"><div class="hist-title">История</div><div id="iq-hist"></div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- MATH PAGE -->
+    <div class="page" id="p-math">
+      <div class="diff-tabs">
+        <div class="diff-tab active" onclick="setMathDiff('easy',this)">Лёгкий</div>
+        <div class="diff-tab" onclick="setMathDiff('med',this)">Средний</div>
+        <div class="diff-tab" onclick="setMathDiff('hard',this)">Сложный</div>
+      </div>
+      <div class="ql">
+        <div class="qcard">
+          <div class="q-head"><span class="q-badge math" id="math-cat">—</span><span class="q-meta" id="math-cnt">Задача #1</span></div>
+          <div class="prog-bar"><div class="prog-fill" id="math-prog" style="width:0%;background:linear-gradient(90deg,var(--cyan),var(--green))"></div></div>
+          <div class="q-text" id="math-q">Загрузка...</div>
+          <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:18px">
+            <input class="math-inp" type="number" id="math-ans" placeholder="?" onkeydown="if(event.key==='Enter')checkMath()">
+            <button class="abtn pri" onclick="checkMath()">Проверить</button>
+            <button class="abtn sec" onclick="skipMath()">Пропустить</button>
+          </div>
+          <div id="math-fb"></div>
+          <button class="abtn pri" id="math-nxt" style="display:none;margin-top:6px" onclick="genMath()">Следующая задача →</button>
+        </div>
+        <div>
+          <div class="sw-score">
+            <div style="font-size:11px;text-transform:uppercase;letter-spacing:1px;color:var(--muted);margin-bottom:8px">Таймер</div>
+            <div class="timer-big" id="math-timer">30</div><div class="sw-lbl">секунд</div>
+            <div class="sw-div"><div class="sw-big" id="math-score" style="font-size:36px">0</div><div class="sw-lbl">очков сессии</div></div>
+          </div>
+          <div class="hist-box"><div class="hist-title">История</div><div id="math-hist"></div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- LOGIC PAGE -->
+    <div class="page" id="p-logic">
+      <div class="ql">
+        <div class="qcard">
+          <div class="q-head"><span class="q-badge logic">Игра на память</span><span class="q-meta" id="mem-pd">0/8 пар</span></div>
+          <div style="font-size:14px;color:var(--muted);margin-bottom:18px">Открывайте по две карточки. Найдите все совпадения!</div>
+          <div class="mem-grid" id="mem-grid"></div>
+          <button class="abtn pri" onclick="newMemGame()">🔄 Новая игра</button>
+        </div>
+        <div>
+          <div class="sw-score">
+            <div style="font-size:11px;text-transform:uppercase;letter-spacing:1px;color:var(--muted);margin-bottom:8px">Ходов</div>
+            <div class="sw-big" id="mem-moves">0</div><div class="sw-lbl">сделано</div>
+            <div class="sw-div"><div class="sw-streak" id="mem-time">0:00</div><div style="font-size:12px;color:var(--muted);margin-top:3px">время</div></div>
+          </div>
+          <div class="hist-box"><div class="hist-title">Рекорды</div><div id="mem-recs"></div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PROFILE PAGE -->
+    <div class="page" id="p-profile">
+      <div class="prof-hero">
+        <div class="prof-av" id="pr-av"></div>
+        <div style="flex:1">
+          <div style="font-family:'Syne',sans-serif;font-size:24px;font-weight:800" id="pr-name"></div>
+          <div style="font-size:14px;color:var(--muted);margin-top:3px" id="pr-user"></div>
+          <div style="font-size:12px;color:var(--muted2);margin-top:2px" id="pr-since"></div>
+          <div style="margin-top:14px">
+            <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--muted)"><span id="pr-lvl-lbl"></span><span id="pr-xp-frac"></span></div>
+            <div class="xp-bar"><div class="xp-bar-fill" id="pr-xp-fill"></div></div>
+          </div>
+        </div>
+      </div>
+      <div class="g3">
+        <div class="astat"><div class="astat-val" id="pr-total">0</div><div class="astat-l">Всего решено</div></div>
+        <div class="astat"><div class="astat-val" id="pr-correct" style="color:var(--green)">0</div><div class="astat-l">Правильных</div></div>
+        <div class="astat"><div class="astat-val" id="pr-acc" style="color:var(--cyan)">—</div><div class="astat-l">Точность</div></div>
+        <div class="astat"><div class="astat-val" id="pr-iq" style="color:var(--pur2)">0</div><div class="astat-l">IQ очков</div></div>
+        <div class="astat"><div class="astat-val" id="pr-math" style="color:var(--cyan)">0</div><div class="astat-l">Матем. очков</div></div>
+        <div class="astat"><div class="astat-val" id="pr-logic" style="color:var(--green)">0</div><div class="astat-l">Игр памяти</div></div>
+      </div>
+      <div style="display:flex;gap:12px;flex-wrap:wrap">
+        <button class="abtn sec" style="padding:12px 20px" onclick="if(confirm('Сбросить статистику?'))resetStats()">🗑 Сбросить статистику</button>
+        <button class="abtn sec" style="padding:12px 20px" onclick="doLogout()">↩ Выйти</button>
+      </div>
+    </div>
+
+    <!-- LEADERS PAGE -->
+    <div class="page" id="p-leaders">
+      <div class="sc">
+        <div class="sc-title">🏆 Рейтинг</div>
+        <div class="sc-sub">Все аккаунты на этом устройстве, сортировка по XP</div>
+        <div style="display:grid;grid-template-columns:36px 36px 1fr 90px 80px;gap:12px;align-items:center;padding:0 14px;font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:8px">
+          <span>#</span><span></span><span>Игрок</span><span>XP</span><span>Точность</span>
+        </div>
+        <div id="lb-list"></div>
+      </div>
+    </div>
+
+  </div>
+</div>
+</div>
+
+<script>
+// ── STORAGE ──
+const LS={get:k=>{try{return JSON.parse(localStorage.getItem(k))}catch{return null}},set:(k,v)=>localStorage.setItem(k,JSON.stringify(v)),del:k=>localStorage.removeItem(k)};
+const allUsers=()=>LS.get('IF_users')||{};
+const saveUsers=u=>LS.set('IF_users',u);
+const curUser=()=>LS.get('IF_session');
+const getUserData=u=>allUsers()[u]||null;
+const saveUserData=(u,d)=>{const all=allUsers();all[u]=d;saveUsers(all)};
+const defaultStats=()=>({iq_total:0,iq_correct:0,iq_score:0,math_total:0,math_correct:0,math_score:0,logic_games:0,logic_best:999,xp:0,streak:0,last_day:'',created:new Date().toLocaleDateString('ru')});
+
+// ── AUTH ──
+function switchAuth(tab){
+  document.querySelectorAll('.auth-tab').forEach((t,i)=>t.classList.toggle('active',['login','register'][i]===tab));
+  document.querySelectorAll('.auth-form').forEach(f=>f.classList.remove('active'));
+  document.getElementById('form-'+tab).classList.add('active');
+}
+function showErr(id,msg){const el=document.getElementById(id);el.textContent=msg;el.style.display='block';setTimeout(()=>el.style.display='none',4000)}
+function doLogin(){
+  const u=document.getElementById('l-user').value.trim().toLowerCase();
+  const p=document.getElementById('l-pass').value;
+  if(!u||!p){showErr('login-err','Заполните все поля');return}
+  const all=allUsers();
+  if(!all[u]){showErr('login-err','Пользователь не найден');return}
+  if(all[u].pass!==btoa(p)){showErr('login-err','Неверный пароль');return}
+  LS.set('IF_session',u);launchApp();
+}
+function doRegister(){
+  const name=document.getElementById('r-name').value.trim();
+  const u=document.getElementById('r-user').value.trim().toLowerCase().replace(/\s/g,'');
+  const p=document.getElementById('r-pass').value;
+  if(!name||!u||!p){showErr('reg-err','Заполните все поля');return}
+  if(p.length<4){showErr('reg-err','Пароль минимум 4 символа');return}
+  const all=allUsers();
+  if(all[u]){showErr('reg-err','Логин уже занят');return}
+  all[u]={name,pass:btoa(p),stats:defaultStats()};
+  saveUsers(all);LS.set('IF_session',u);launchApp();
+}
+function doLogout(){
+  LS.del('IF_session');
+  document.getElementById('app').style.display='none';
+  document.getElementById('auth-screen').style.display='flex';
+  clearInterval(mathTI);clearInterval(memInt);
+}
+function resetStats(){
+  const u=curUser();const all=allUsers();all[u].stats=defaultStats();saveUsers(all);updateUI();go('profile',null);
+}
+
+// ── LAUNCH ──
+function launchApp(){
+  document.getElementById('auth-screen').style.display='none';
+  document.getElementById('app').style.display='flex';
+  updateUI();genIQ();genMath();newMemGame();updateDash();
+  go('dash',document.querySelectorAll('.ni')[0]);
+}
+function getStats(){const ud=getUserData(curUser());return ud?ud.stats:defaultStats()}
+function incStat(key,n=1){
+  const u=curUser();const all=allUsers();if(!all[u])return;
+  all[u].stats[key]=(all[u].stats[key]||0)+n;saveUsers(all);
+}
+function addXP(n){
+  const u=curUser();const all=allUsers();if(!all[u])return;
+  all[u].stats.xp=(all[u].stats.xp||0)+n;
+  const today=new Date().toDateString();
+  if(all[u].stats.last_day!==today){all[u].stats.streak=(all[u].stats.streak||0)+1;all[u].stats.last_day=today}
+  saveUsers(all);updateUI();
+}
+function getLevel(xp){const l=Math.floor(xp/500)+1;return{l,next:l*500,prev:(l-1)*500}}
+function updateUI(){
+  const u=curUser();if(!u)return;const ud=getUserData(u);if(!ud)return;
+  const s=ud.stats;const init=(ud.name||u).substring(0,2).toUpperCase();
+  document.getElementById('sb-av').textContent=init;
+  document.getElementById('sb-name').textContent=ud.name||u;
+  const lv=getLevel(s.xp||0);
+  document.getElementById('sb-lvl').textContent=`⭐ Ур. ${lv.l} · ${s.xp||0} XP`;
+  document.getElementById('tb-xp').textContent=s.xp||0;
+}
+function updateDash(){
+  const s=getStats();
+  const total=(s.iq_total||0)+(s.math_total||0);
+  const correct=(s.iq_correct||0)+(s.math_correct||0);
+  const acc=total>0?Math.round(correct/total*100):0;
+  document.getElementById('d-total').textContent=total;
+  document.getElementById('d-iq').textContent=(s.iq_score||0)+(s.math_score||0);
+  document.getElementById('d-acc').textContent=acc+'%';
+  document.getElementById('d-streak').textContent=(s.streak||0)+'🔥';
+  const iqAcc=s.iq_total>0?Math.round(s.iq_correct/s.iq_total*100):0;
+  const mAcc=s.math_total>0?Math.round(s.math_correct/s.math_total*100):0;
+  document.getElementById('dash-cats').innerHTML=[
+    ['🧠','IQ Тест',iqAcc,'var(--pur2)','var(--pur)'],
+    ['📐','Математика',mAcc,'var(--cyan)','var(--cyan)'],
+    ['🎮','Логика',(s.logic_games||0)+' игр','var(--green)','var(--green)'],
+  ].map(([ic,nm,v,col,bg])=>`<div style="display:flex;align-items:center;gap:12px;margin-bottom:14px">
+    <div style="width:34px;height:34px;border-radius:9px;background:${bg}22;display:flex;align-items:center;justify-content:center;font-size:17px">${ic}</div>
+    <div style="flex:1"><div style="font-size:13.5px;font-weight:500">${nm}</div>
+    ${typeof v==='number'?`<div style="height:4px;background:var(--bg3);border-radius:4px;margin-top:5px;overflow:hidden"><div style="height:100%;background:${bg};width:${v}%;border-radius:4px;transition:width .6s"></div></div>`:''}</div>
+    <div style="font-size:13px;font-weight:600;color:${col}">${typeof v==='number'?v+'%':v}</div></div>`).join('');
+}
+function updateProfile(){
+  const u=curUser();const ud=getUserData(u);if(!ud)return;
+  const s=ud.stats;const init=(ud.name||u).substring(0,2).toUpperCase();
+  document.getElementById('pr-av').textContent=init;
+  document.getElementById('pr-name').textContent=ud.name||u;
+  document.getElementById('pr-user').textContent='@'+u;
+  document.getElementById('pr-since').textContent='Зарегистрирован: '+(s.created||'—');
+  const lv=getLevel(s.xp||0);
+  document.getElementById('pr-lvl-lbl').textContent=`Уровень ${lv.l}`;
+  document.getElementById('pr-xp-frac').textContent=`${s.xp||0} / ${lv.next} XP`;
+  const pct=Math.min(100,Math.round(((s.xp||0)-lv.prev)/(lv.next-lv.prev)*100));
+  document.getElementById('pr-xp-fill').style.width=pct+'%';
+  const total=(s.iq_total||0)+(s.math_total||0);
+  const correct=(s.iq_correct||0)+(s.math_correct||0);
+  document.getElementById('pr-total').textContent=total;
+  document.getElementById('pr-correct').textContent=correct;
+  document.getElementById('pr-acc').textContent=total>0?Math.round(correct/total*100)+'%':'—';
+  document.getElementById('pr-iq').textContent=s.iq_score||0;
+  document.getElementById('pr-math').textContent=s.math_score||0;
+  document.getElementById('pr-logic').textContent=s.logic_games||0;
+}
+function updateLeaders(){
+  const me=curUser();
+  const rows=Object.entries(allUsers()).map(([k,v])=>({u:k,name:v.name||k,xp:v.stats?.xp||0,
+    total:(v.stats?.iq_total||0)+(v.stats?.math_total||0),correct:(v.stats?.iq_correct||0)+(v.stats?.math_correct||0)
+  })).sort((a,b)=>b.xp-a.xp);
+  document.getElementById('lb-list').innerHTML=rows.length===0?'<div style="color:var(--muted);padding:16px;text-align:center">Нет игроков</div>':
+    rows.map((r,i)=>{
+      const acc=r.total>0?Math.round(r.correct/r.total*100)+'%':'—';
+      const rc=i===0?'r1':i===1?'r2':i===2?'r3':'';
+      return `<div class="lb-row${r.u===me?' me':''}">
+        <span class="lb-rank ${rc}">${i+1}</span>
+        <div class="lb-av">${r.name.substring(0,2).toUpperCase()}</div>
+        <span>${r.name}${r.u===me?' <span style="font-size:11px;color:var(--muted)">(вы)</span>':''}</span>
+        <span style="color:var(--pur2);font-weight:600">${r.xp} XP</span>
+        <span style="color:var(--green)">${acc}</span></div>`;
+    }).join('');
+}
+
+// ── NAV ──
+const TITLES={dash:'Дашборд',iq:'IQ Тест',math:'Математика',logic:'Логические игры',profile:'Профиль',leaders:'Рейтинг'};
+const SUBS={dash:'Обзор прогресса',iq:'∞ Бесконечные вопросы',math:'∞ Генератор задач с таймером',logic:'Тренировка памяти',profile:'Ваши достижения',leaders:'Соревнование'};
+function go(id,navEl){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.ni').forEach(n=>n.classList.remove('active'));
+  document.getElementById('p-'+id).classList.add('active');
+  if(navEl)navEl.classList.add('active');
+  document.getElementById('pg-title').textContent=TITLES[id]||id;
+  document.getElementById('pg-sub').textContent=SUBS[id]||'';
+  if(id==='dash')updateDash();
+  if(id==='profile')updateProfile();
+  if(id==='leaders')updateLeaders();
+}
+
+// ══ IQ INFINITE GENERATOR ══
+let iqDiff='easy',iqScore=0,iqStreak=0,iqCount=0;
+function setIQDiff(d,el){iqDiff=d;document.querySelectorAll('#p-iq .diff-tab').forEach(t=>t.classList.remove('active'));el.classList.add('active');genIQ()}
+function ri(a,b){return Math.floor(Math.random()*(b-a+1))+a}
+function shuf(a){const r=[...a];for(let i=r.length-1;i>0;i--){const j=ri(0,i);[r[i],r[j]]=[r[j],r[i]]}return r}
+
+function genIQ(){
+  iqCount++;
+  document.getElementById('iq-cnt').textContent=`Вопрос #${iqCount}`;
+  document.getElementById('iq-fb').innerHTML='';
+  document.getElementById('iq-nxt').style.display='none';
+  document.getElementById('iq-prog').style.width=((iqCount*7)%100)+'%';
+  const q=makeIQQuestion(iqDiff);
+  document.getElementById('iq-cat').textContent=q.cat;
+  document.getElementById('iq-q').textContent=q.q;
+  const c=document.getElementById('iq-opts');c.innerHTML='';
+  q.opts.forEach((o,i)=>{const b=document.createElement('button');b.className='opt';b.textContent=o;b.onclick=()=>ansIQ(i,q,b);c.appendChild(b)});
+}
+
+function makeIQQuestion(diff){
+  const pool=diff==='easy'?[mkSeqE,mkOdd,mkAnalogy,mkLogicE]:
+              diff==='med'?[mkSeqM,mkOdd,mkAnalogy,mkLogicM,mkSpatial]:
+              [mkSeqH,mkLogicH,mkSpatial,mkMatrix];
+  return pool[ri(0,pool.length-1)]();
+}
+
+// Number sequences
+function mkSeqE(){
+  const t=ri(0,2);
+  if(t===0){const s=ri(1,9),d=ri(2,8);const a=[s,s+d,s+2*d,s+3*d];return wrap(`Продолжите ряд:\n${a.join(' · ')} · ?`,s+4*d,'Числовые ряды')}
+  if(t===1){const s=ri(1,5),r=ri(2,3);const a=[s,s*r,s*r**2,s*r**3];return wrap(`Геометрический ряд:\n${a.join(' · ')} · ?`,s*r**4,'Числовые ряды')}
+  const a=ri(1,9),b=ri(1,9);return wrap(`Ряд Фибоначчи-образный:\n${a} · ${b} · ${a+b} · ${a+2*b} · ?`,2*a+3*b,'Числовые ряды');
+}
+function mkSeqM(){
+  const t=ri(0,1);
+  if(t===0){const s=ri(1,5),d=ri(2,4);const a=[s,s+d,s+3*d,s+6*d];return wrap(`Найдите закономерность:\n${a.join(' · ')} · ?`,s+10*d,'Сложные ряды')}
+  const ps=[2,3,5,7,11,13,17,19,23,29];const i=ri(0,4);return wrap(`Простые числа:\n${ps.slice(i,i+4).join(' · ')} · ?`,ps[i+4],'Числовые ряды');
+}
+function mkSeqH(){
+  const n=ri(2,9);return wrap(`Квадраты:\n${n}² · ${(n+1)}² · ${(n+2)}² · ?`,((n+3)**2),'Степени');
+}
+
+// Odd one out
+const ODDS=[
+  {items:['Кошка','Собака','Лиса','Орёл'],odd:'Орёл'},{items:['Яблоко','Груша','Банан','Морковь'],odd:'Морковь'},
+  {items:['Роза','Ромашка','Берёза','Тюльпан'],odd:'Берёза'},{items:['Скрипка','Гитара','Флейта','Пианино'],odd:'Флейта'},
+  {items:['Земля','Марс','Луна','Юпитер'],odd:'Луна'},{items:['Квадрат','Круг','Треугольник','Красный'],odd:'Красный'},
+  {items:['Бег','Плавание','Шахматы','Прыжки'],odd:'Шахматы'},{items:['Молоко','Сок','Хлеб','Вода'],odd:'Хлеб'},
+  {items:['Январь','Март','Апрель','Ноябрь'],odd:'Апрель'},{items:['Москва','Париж','Темза','Токио'],odd:'Темза'},
+  {items:['Железо','Медь','Золото','Кирпич'],odd:'Кирпич'},{items:['Треугольник','Ромб','Параллелепипед','Квадрат'],odd:'Параллелепипед'},
+];
+function mkOdd(){const g=ODDS[ri(0,ODDS.length-1)];const opts=shuf(g.items);return{q:`Найдите лишнее:\n${g.items.join(' · ')}`,opts,ans:opts.indexOf(g.odd),cat:'Классификация'}}
+
+// Analogies
+const ANALOGS=[
+  {q:'Птица : Гнездо = Рыба : ?',a:'Нора',w:['Берлога','Вода','Аквариум']},
+  {q:'Книга : Библиотека = Картина : ?',a:'Музей',w:['Театр','Галерея','Выставка']},
+  {q:'Врач : Больница = Учитель : ?',a:'Школа',w:['Университет','Академия','Офис']},
+  {q:'Холодный : Лёд = Горячий : ?',a:'Огонь',w:['Вода','Пар','Солнце']},
+  {q:'Ухо : Слух = Глаз : ?',a:'Зрение',w:['Слух','Осязание','Обоняние']},
+  {q:'Ноябрь : Осень = Январь : ?',a:'Зима',w:['Весна','Лето','Осень']},
+  {q:'Автомобиль : Бензин = Человек : ?',a:'Еда',w:['Вода','Воздух','Свет']},
+  {q:'Компьютер : Процессор = Человек : ?',a:'Мозг',w:['Сердце','Лёгкие','Печень']},
+  {q:'Хирург : Скальпель = Художник : ?',a:'Кисть',w:['Краска','Холст','Палитра']},
+  {q:'Слово : Предложение = Кирпич : ?',a:'Стена',w:['Цемент','Дом','Фундамент']},
+];
+function mkAnalogy(){const a=ANALOGS[ri(0,ANALOGS.length-1)];const opts=shuf([a.a,...a.w.slice(0,3)]);return{q:a.q,opts,ans:opts.indexOf(a.a),cat:'Аналогии'}}
+
+// Logic
+const LOGICS=[
+  {q:'Все кошки — животные. Барсик — кошка. Барсик — ?',a:'Животное',w:['Птица','Рыба','Насекомое']},
+  {q:'Коля старше Лёши, Лёша старше Миши. Кто самый младший?',a:'Миша',w:['Коля','Лёша','Нельзя определить']},
+  {q:'5 кошек ловят 5 мышей за 5 минут. Сколько мышей поймают 100 кошек за 100 минут?',a:'2000',w:['100','1000','500']},
+  {q:'У отца 5 сыновей. Каждый сын имеет одну сестру. Сколько детей у отца?',a:'6',w:['10','11','5']},
+  {q:'Если перевернуть, я становлюсь больше. Что это?',a:'Число 6',w:['Число 8','Буква Н','Стакан']},
+  {q:'Сколько месяцев в году имеют 28 дней?',a:'12',w:['1','2','4']},
+  {q:'Если в 12 часов ночи идёт дождь, будет ли солнечно через 72 часа?',a:'Нет',w:['Да','Возможно','Неизвестно']},
+];
+function mkLogicE(){const q=LOGICS[ri(0,3)];const opts=shuf([q.a,...q.w.slice(0,3)]);return{q:q.q,opts,ans:opts.indexOf(q.a),cat:'Логика'}}
+function mkLogicM(){const q=LOGICS[ri(0,LOGICS.length-1)];const opts=shuf([q.a,...q.w.slice(0,3)]);return{q:q.q,opts,ans:opts.indexOf(q.a),cat:'Логика'}}
+function mkLogicH(){
+  // generate random deduction
+  const a=ri(5,20),b=ri(3,a-1);
+  const q=`В классе ${a+b} учеников. Мальчиков на ${a-b} больше чем девочек. Сколько девочек?`;
+  const ans=b;
+  const w=[b+1,b+2,b-1,a].filter(x=>x!==b&&x>0);
+  return wrap(q,ans,'Дедукция');
+}
+
+function mkSpatial(){
+  // Pattern: generate a visual pattern question with numbers
+  const a=ri(2,8),b=ri(2,8),c=ri(2,8);
+  const ans=a*b+c;
+  return wrap(`Паттерн:\n${a} ★ ${b} ◆ ${c} = ${a*b+c}\n${b} ★ ${c} ◆ ${a} = ${b*c+a}\n${c} ★ ${a} ◆ ${b} = ?`,c*a+b,'Паттерны');
+}
+function mkMatrix(){
+  const a=ri(2,9),b=ri(2,9);const op=['+','-','×'][ri(0,2)];
+  let ans,q;
+  if(op==='+'){ans=a+b;q=`${a} + ${b} = ?`}
+  else if(op==='-'){const [big,sm]=[Math.max(a,b),Math.min(a,b)];ans=big-sm;q=`${big} − ${sm} = ?`}
+  else{ans=a*b;q=`${a} × ${b} = ?`}
+  return wrap(q,ans,'Вычисления');
+}
+
+function wrap(q,ans,cat){
+  const wrongs=[ans+ri(1,5),ans-ri(1,4),ans+ri(6,15),ans*2+1].filter(x=>x>=0&&x!==ans);
+  const opts=shuf([ans,...wrongs.slice(0,3)]).map(String);
+  return{q,opts,ans:opts.indexOf(String(ans)),cat};
+}
+
+function ansIQ(i,q,btn){
+  document.querySelectorAll('#iq-opts .opt').forEach(b=>b.disabled=true);
+  const ok=i===q.ans;
+  document.querySelectorAll('#iq-opts .opt')[i].classList.add(ok?'ok':'bad');
+  if(!ok)document.querySelectorAll('#iq-opts .opt')[q.ans].classList.add('ok');
+  if(ok){iqScore+=10;iqStreak++;incStat('iq_correct');incStat('iq_score',10);addXP(10);}
+  else iqStreak=0;
+  incStat('iq_total');
+  document.getElementById('iq-score').textContent=iqScore;
+  document.getElementById('iq-streak').textContent=iqStreak+(iqStreak>2?'🔥':'');
+  document.getElementById('iq-fb').innerHTML=`<div class="fb ${ok?'ok':'fail'}">${ok?'✅ Верно! +10 XP':'❌ Неверно. Правильный ответ выделен зелёным.'}</div>`;
+  addHist('iq-hist',ok,q.cat);
+  document.getElementById('iq-nxt').style.display='inline-block';
+}
+
+// ══ MATH INFINITE GENERATOR ══
+let mathDiff='easy',mathScore=0,mathCount2=0,mathTI=null,mathSec=30,curAns=0;
+function setMathDiff(d,el){mathDiff=d;document.querySelectorAll('#p-math .diff-tab').forEach(t=>t.classList.remove('active'));el.classList.add('active');genMath()}
+
+const MATH_GENS={
+  easy:[
+    ()=>{const a=ri(10,99),b=ri(10,99);return{q:`${a} + ${b} = ?`,ans:a+b,cat:'Сложение'}},
+    ()=>{const a=ri(20,99),b=ri(10,a);return{q:`${a} − ${b>a?a:b} = ?`,ans:a-(b>a?a:b),cat:'Вычитание'}},
+    ()=>{const a=ri(2,12),b=ri(2,12);return{q:`${a} × ${b} = ?`,ans:a*b,cat:'Умножение'}},
+    ()=>{const p=[10,20,25,50][ri(0,3)],n=ri(2,20)*10;return{q:`${p}% от ${n} = ?`,ans:Math.round(n*p/100),cat:'Проценты'}},
+    ()=>{const n=ri(2,10);return{q:`${n}² = ?`,ans:n*n,cat:'Степени'}},
+    ()=>{const b=ri(2,10),a=ri(2,10);return{q:`${b*a} ÷ ${b} = ?`,ans:a,cat:'Деление'}},
+  ],
+  med:[
+    ()=>{const a=ri(11,30),b=ri(11,30);return{q:`${a} × ${b} = ?`,ans:a*b,cat:'Умножение'}},
+    ()=>{const x=ri(2,15),a=ri(2,8),c=ri(5,30);return{q:`${a}x + ${c} = ${a*x+c}\n→ x = ?`,ans:x,cat:'Уравнения'}},
+    ()=>{const p=ri(5,45),n=ri(4,20)*10;return{q:`${p}% от ${n} = ?`,ans:Math.round(n*p/100),cat:'Проценты'}},
+    ()=>{const a=ri(2,8),b=ri(2,8),c=ri(2,8);return{q:`(${a} + ${b}) × ${c} = ?`,ans:(a+b)*c,cat:'Порядок действий'}},
+    ()=>{const n=ri(2,12);return{q:`${n}³ = ?`,ans:n**3,cat:'Степени'}},
+  ],
+  hard:[
+    ()=>{const r1=ri(1,9),r2=ri(1,9);const b=-(r1+r2),c=r1*r2;return{q:`x² ${b>=0?'+':''}${b}x + ${c} = 0\nМеньший корень = ?`,ans:Math.min(r1,r2),cat:'Квадратные уравнения'}},
+    ()=>{const a=ri(2,8),b=ri(-10,10),x=ri(2,10);return{q:`${a}x ${b>=0?'+':''}${b} = ${a*x+b}\n→ x = ?`,ans:x,cat:'Уравнения'}},
+    ()=>{const p=ri(15,75),n=ri(50,500);return{q:`${n} × ${p}% = ?`,ans:Math.round(n*p/100),cat:'Сложные %'}},
+    ()=>{const a=ri(2,8),b=ri(2,8),c=ri(2,8),d=ri(1,5);return{q:`${a}(${b} + ${c}) − ${d} = ?`,ans:a*(b+c)-d,cat:'Скобки'}},
+    ()=>{const fibs=[1,1,2,3,5,8,13,21,34,55,89,144];const i=ri(3,8);return{q:`${fibs.slice(i-3,i+1).join(' · ')} · ?\n(Фибоначчи)`,ans:fibs[i+1],cat:'Последовательности'}},
+  ]
+};
+
+function genMath(){
+  mathCount2++;
+  clearInterval(mathTI);mathSec=30;
+  document.getElementById('math-cnt').textContent=`Задача #${mathCount2}`;
+  document.getElementById('math-fb').innerHTML='';
+  document.getElementById('math-nxt').style.display='none';
+  document.getElementById('math-ans').value='';
+  document.getElementById('math-ans').disabled=false;
+  const td=document.getElementById('math-timer');
+  td.textContent=30;td.className='timer-big';
+  document.getElementById('math-prog').style.width=((mathCount2*7)%100)+'%';
+  const pool=MATH_GENS[mathDiff]||MATH_GENS.easy;
+  const q=pool[ri(0,pool.length-1)]();
+  curAns=q.ans;
+  document.getElementById('math-cat').textContent=q.cat;
+  document.getElementById('math-q').textContent=q.q;
+  mathTI=setInterval(()=>{
+    mathSec--;td.textContent=mathSec;
+    td.className='timer-big'+(mathSec<=5?' danger':mathSec<=10?' warn':'');
+    if(mathSec<=0){clearInterval(mathTI);mathTimeUp();}
+  },1000);
+}
+function checkMath(){
+  clearInterval(mathTI);
+  const val=parseFloat(document.getElementById('math-ans').value);
+  document.getElementById('math-ans').disabled=true;
+  const ok=Math.abs(val-curAns)<0.01;
+  if(ok){mathScore+=10;incStat('math_correct');incStat('math_score',10);addXP(10);}
+  incStat('math_total');
+  document.getElementById('math-score').textContent=mathScore;
+  document.getElementById('math-fb').innerHTML=`<div class="fb ${ok?'ok':'fail'}">${ok?'✅ Верно! +10 XP':'❌ Неверно. Ответ: '+curAns}</div>`;
+  addHist('math-hist',ok,document.getElementById('math-cat').textContent);
+  document.getElementById('math-nxt').style.display='inline-block';
+}
+function mathTimeUp(){
+  document.getElementById('math-ans').disabled=true;
+  document.getElementById('math-fb').innerHTML=`<div class="fb fail">⏰ Время вышло! Ответ: ${curAns}</div>`;
+  incStat('math_total');addHist('math-hist',false,'Таймаут');
+  document.getElementById('math-nxt').style.display='inline-block';
+}
+function skipMath(){
+  clearInterval(mathTI);
+  document.getElementById('math-fb').innerHTML=`<div class="fb info">⏭ Пропущено. Ответ: ${curAns}</div>`;
+  document.getElementById('math-ans').disabled=true;
+  document.getElementById('math-nxt').style.display='inline-block';
+}
+
+function addHist(id,ok,cat){
+  const h=document.getElementById(id);
+  const d=document.createElement('div');d.className='hist-row';
+  d.innerHTML=`<span>${ok?'✅':'❌'}</span><span style="flex:1">${cat}</span><span class="hist-pts ${ok?'hp':'hn'}">${ok?'+10':'-'}</span>`;
+  h.prepend(d);if(h.children.length>8)h.removeChild(h.lastChild);
+}
+
+// ══ MEMORY GAME ══
+let mFlipped=[],mMatched=[],mLock=false,mMoves=0,mPairs=0,memInt=null,mSec=0;
+const EMOJIS=['🌟','🎯','🚀','🎨','🦁','🌊','🎵','💡'];
+
+function newMemGame(){
+  clearInterval(memInt);mFlipped=[];mMatched=[];mLock=false;mMoves=0;mPairs=0;mSec=0;
+  document.getElementById('mem-moves').textContent=0;
+  document.getElementById('mem-pd').textContent='0/8 пар';
+  document.getElementById('mem-time').textContent='0:00';
+  const cards=shuf([...EMOJIS,...EMOJIS]);
+  const grid=document.getElementById('mem-grid');grid.innerHTML='';
+  cards.forEach((e,i)=>{
+    const c=document.createElement('div');c.className='mc face';c.dataset.val=e;c.textContent=e;
+    c.onclick=()=>flipMC(c);grid.appendChild(c);
+  });
+  memInt=setInterval(()=>{mSec++;const m=Math.floor(mSec/60),s=mSec%60;document.getElementById('mem-time').textContent=m+':'+(s<10?'0':'')+s},1000);
+  updateMemRecs();
+}
+function flipMC(c){
+  if(mLock||c.classList.contains('flip')||c.classList.contains('done'))return;
+  c.classList.remove('face');c.classList.add('flip');mFlipped.push(c);
+  if(mFlipped.length===2){
+    mMoves++;document.getElementById('mem-moves').textContent=mMoves;mLock=true;
+    setTimeout(()=>{
+      if(mFlipped[0].dataset.val===mFlipped[1].dataset.val){
+        mFlipped.forEach(x=>x.classList.replace('flip','done'));
+        mPairs++;document.getElementById('mem-pd').textContent=mPairs+'/8 пар';
+        if(mPairs===8){
+          clearInterval(memInt);incStat('logic_games');addXP(20);
+          const s=getStats();if(mMoves<(s.logic_best||999)){
+            const u=curUser();const all=allUsers();all[u].stats.logic_best=mMoves;saveUsers(all);
+          }
+          setTimeout(()=>document.getElementById('mem-pd').textContent='🎉 Завершено! '+mMoves+' ходов',100);
+          updateMemRecs();
+        }
+      } else mFlipped.forEach(x=>{x.classList.remove('flip');x.classList.add('face')});
+      mFlipped=[];mLock=false;
+    },850);
+  }
+}
+function updateMemRecs(){
+  const s=getStats();
+  document.getElementById('mem-recs').innerHTML=`
+    <div class="hist-row"><span>🥇 Лучший</span><span class="hist-pts hp">${s.logic_best<999?s.logic_best+' ходов':'—'}</span></div>
+    <div class="hist-row"><span>🎮 Игр сыграно</span><span class="hist-pts hp">${s.logic_games||0}</span></div>`;
+}
+
+// INIT
+window.onload=()=>{const s=curUser();if(s&&getUserData(s))launchApp()};
+</script>
+</body>
+</html>
